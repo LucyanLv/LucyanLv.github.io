@@ -1,0 +1,79 @@
+<div class="study">
+<div class="lead">
+<div>
+<a href="index.html#technical">← Back to portfolio</a>
+<h1>Surface-Aware<br><em>Footsteps<br><span>System</span></em></h1>
+<small>Technical Sound Designer &amp; Audio Implementer</small>
+<p>I built a footstep system that reads the ground painted under the player in Unity. Each footfall triggers a sound in FMOD based on the strongest terrain layer.</p>
+<strong>Unity　 C#　 FMOD Studio　 REAPER</strong>
+</div>
+<div class="showcase">
+{walk}
+<div class="line"><b>Gameplay + live HUD</b><small>00:30 · Game audio</small></div>
+<p>Listen to the first eight seconds, then follow the HUD as the path changes from sand to grass, mud and rock.</p>
+</div></div>
+<section id="architecture">
+<small>System architecture</small>
+<h2>From contact to sound</h2>
+<div class="flow">
+<a href="#animation"><b>Animation event</b><span>OnFootstep or OnLand triggers a ground check at contact.</span></a>
+<a href="#terrain"><b>Terrain hit</b><span>A 1.5 m downward ray finds the terrain point under the player.</span></a>
+<a href="#debug"><b>Layer selection</b><span>I sample one alphamap cell and select the layer with the highest weight.</span></a>
+<a href="#studio"><b>FMOD playback</b><span>The layer name selects a group of six sounds in the Steps event.</span></a>
+</div>
+<details id="debug"><summary>View C# · Alphamap sampling and layer selection</summary>
+<p>I convert the hit point to terrain-local coordinates and normalize X and Z to find the cell. In a tie, the first layer in terrain order wins. The HUD displays the chosen label and weight.</p>
+<pre><code>float[,,] terrainWeights = terrainData.GetAlphamaps(alphaMapx, alphaMapz, 1, 1);
+
+float maxWeight = -1;
+int maxWeightLayer = -1;
+string terrainLayerName = &quot;&quot;;
+
+for (int i = 0; i &lt; terrainData.terrainLayers.Length; i++)
+{
+    if (terrainData.terrainLayers[i] == null) continue;
+
+    if (maxWeight &lt; terrainWeights[0, 0, i])
+    {
+        maxWeight = terrainWeights[0, 0, i];
+        maxWeightLayer = i;
+        terrainLayerName = terrainData.terrainLayers[maxWeightLayer].name;
+    }
+}
+if (maxWeight &lt;= 0) return;</code></pre></details>
+</section>
+<section id="studio" class="pair">
+<div>{studio}<small>00:29 · FMOD Studio playback</small></div>
+<div><small>Sound variation</small><h2>One event, 24 sounds</h2>
+<p>I edited the samples in REAPER to remove unwanted noise and shape the variations. Each of the four surfaces has a Multi Sound instrument with six samples. Pitch and volume randomization add subtle differences between steps.</p>
+<p>I pass the terrain layer name to the labeled parameter on <code>event:/Steps</code>. If FMOD accepts the label, I start the instance and release the handle.</p>
+<details><summary>View C# · CharacterAudio.cs</summary><pre><code>var result = footstepsInstance.setParameterByNameWithLabel(&quot;GroundLayerParameter&quot;, groundType);</code></pre></details></div></section>
+<section>
+<small>Unity implementation</small><h2>Timing and terrain</h2>
+<div class="grid">
+<article id="animation">{animation}<small>00:10 · Walk / land · Silent</small>
+<h3>Animation events</h3>
+<p>Watch the event markers in Unity’s Animation window. At 00:05 the clip switches from <code>OnFootstep</code> to <code>OnLand</code>. I only accept events from clips with a blend weight above 0.5. This threshold applies to the animation, independently of the terrain weights.</p><details><summary>View C# · ThirdPersonController.cs</summary><pre><code>private void OnFootstep(AnimationEvent animationEvent)
+{
+    if (animationEvent.animatorClipInfo.weight &gt; 0.5f)
+    {
+        scr_footsteps.CheckFloor(GroundInteractionType.Walking);
+    }
+}
+
+private void OnLand(AnimationEvent animationEvent)
+{
+    if (animationEvent.animatorClipInfo.weight &gt; 0.5f)
+    {
+        scr_footsteps.CheckFloor(GroundInteractionType.Landing);
+    }
+}</code></pre></details></article>
+<article id="terrain">{terrain}<small>00:14 · Editor to runtime · Silent</small>
+<h3>Terrain layers</h3>
+<p>I painted the path with grass, sand, mud and rock. Each layer name matches an FMOD label. Watch the weight change at the edge of the rock without a separate trigger volume.</p></article>
+</div></section>
+<section>
+<small>Project scope</small><h2>Current limits</h2>
+<p>This version handles painted Unity Terrain. Other colliders don’t trigger footsteps. Surface transitions switch to the dominant layer without crossfading. New surfaces need a matching FMOD label and sound set.</p>
+<div class="links"><a href="index.html#games">More game audio ↓</a><a href="index.html#contact">Get in touch ↗</a></div>
+</section></div>
