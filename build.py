@@ -3,19 +3,60 @@ from html import escape
 root=Path(__file__).resolve().parent
 projects=[
 ('tu-reel-ganador','The Evil Within','Sound redesign','Sound designer','A sound redesign for a sequence from The Evil Within.','I rebuilt the audio against existing footage. Listen for the timing of impacts, movement and changes in perspective.',''),
-('Vid-2','SENA BPO','Educational game','Producer & audio implementer','An 8-bit game about marketing and business process outsourcing for SENA learners.','I led the multidisciplinary team, composed the music in REAPER and implemented the game audio in FMOD.','FMOD · REAPER'),
-('Vid-3','Horrortales','Horror game','Lead programmer & sound designer','A first-person horror game built around exploration and limited visibility.','I wrote the story, designed the core loop and optimized the initial scripts. I created custom Foley and effects in REAPER and integrated them with FMOD.','REAPER · FMOD'),
-('Vid-4','Jumping Between Dreams','Collaborative game','Composer & audio implementer','A platformer set in a dreamlike forest.','I composed the score and integrated the audio in the game engine. Other contributors recorded the Foley.',''),
-('Vid-5','Experimento 511','Game jam','Sound designer & audio implementer','A three-day game jam project expanded after the event.','I designed the core effects and implemented the base audio and music directly in Unity.','Unity')]
+]
 def cover(key,title):
  return f'<button class="cover" data-video="{key}" aria-label="Play {title}"><img src="posters/{key}.webp" alt="" {"fetchpriority=high" if key==projects[0][0] else "loading=lazy"}><span>▶</span></button>'
-def card(project):
- key,title,kind,role,intro,body,tools=project
- link='<a href="https://luzafa.itch.io/numero511">Play on itch.io ↗</a>' if key=='Vid-5' else ''
- return f'''<article id="{key}">
- {cover(key,title)}
- <small>{kind}</small><h3>{title}</h3><b>{role}</b>
- <p>{intro}</p><details><summary>Technical breakdown</summary><p>{body}</p><strong>{tools}</strong> {link}</details></article>'''
+tools = 'Unity · C# · FMOD · REAPER'
+games = [
+ dict(key='Vid-3',slug='horrortales',name='Horrortales',year=2023,kind='Graduation project',
+      roles='Game Designer · Sound Designer · Programmer · 3D Modeler · Unity Implementer',
+      intro='A first-person horror game built around exploration and limited visibility.',
+      focus='Sound and space',audio='I created custom Foley and sound effects in REAPER and implemented them in FMOD. Listen to the sounds of movement as the player explores the dark corridors.',
+      other='Building the game',work='I wrote the story, designed the core gameplay loop and optimized the early scripts. I also modeled 3D assets and integrated them into the Unity project.'),
+ dict(key='Vid-2',slug='sena-bpo',name='SENA BPO',year=2024,kind='Graduation project',
+      roles='Project Manager · Producer · Technical Sound Designer',
+      intro='An 8-bit educational game about marketing and business process outsourcing for SENA learners.',
+      focus='Music and effects',audio='I composed the soundtrack in REAPER, designed the sound effects and implemented both music and effects in Unity using FMOD.',
+      other='Managing production',work='I organized the team, assigned tasks and tracked deadlines. With no production budget, I coordinated the team’s time and resolved issues that put delivery or quality at risk.'),
+ dict(key='Vid-4',slug='jumping-between-dreams',name='Jumping Between Dreams',year=2023,kind='Graduation project',
+      roles='Sound Implementer · Composer',
+      intro='A collaborative platformer set in a dreamlike forest.',
+      focus='Scoring the forest',audio='I composed the music for the game in REAPER. The gameplay clip pairs the score with the character’s movement through the forest.',
+      other='Audio integration',work='I handled audio implementation in Unity with FMOD, bringing the score and game sounds together. Other contributors recorded the Foley.'),
+ dict(key='Vid-5',slug='experimento-511',name='Experimento 511',year=2023,kind='Woman Game Jam',
+      roles='Sound Designer',
+      intro='A collaborative game developed over three days and expanded after the jam.',
+      focus='Designing under a deadline',audio='I designed the core sound effects during the three-day jam. My priority was to get the essential sounds working in the playable build.',
+      other='Unity implementation',work='I implemented the base audio and music directly in Unity. The team continued refining the game after the jam.',
+      play='https://luzafa.itch.io/numero511')
+]
+
+def artwork(g,detail=False):
+    loading='fetchpriority="high"' if detail else 'loading="lazy"'
+    return f"""<div class="art {g['slug']}"><img src="posters/{g['slug']}.png" {loading} alt="">
+    <small>{g['year']} / {g['kind']}</small></div>"""
+
+def card(g):
+    return f"""<article id="{g['key']}" class="gameCard">
+    <a href="{g['slug']}.html">{artwork(g)}<h3>{g['name']} <span aria-hidden="true">↗</span></h3>
+    <b>{g['roles']}</b><p>{g['intro']}</p><small>{tools}</small></a></article>"""
+
+def game_page(g,nxt):
+    link=f"""<a href="{g['play']}">Play on itch.io ↗</a>""" if g.get('play') else ''
+    body=f"""<div class="gamePage">
+    <div class="gameLead"><div><a href="index.html#{g['key']}">← Game Audio</a>
+    <h1>{g['name']}</h1><b>{g['roles']}</b><p>{g['intro']}</p><small>{tools}</small></div>
+    <button class="showGame" data-video="{g['key']}" aria-label="Play {g['name']}">
+    {artwork(g,True)}<span>▶　Watch gameplay</span></button></div>
+    <section class="grid"><div><small>My contribution</small><h2>{g['focus']}</h2><p>{g['audio']}</p></div>
+    <div><small>Development</small><h2>{g['other']}</h2><p>{g['work']}</p>{link}</div></section>
+    <div class="nextGame"><a href="index.html#games">All games</a><a href="{nxt['slug']}.html">Next · {nxt['name']} →</a></div></div>"""
+    document=page(g['name']+' — Game Audio',body)
+    document=document.replace('posters/tu-reel-ganador.webp','posters/'+g['slug']+'.png')
+    document=document.replace('Game audio portfolio of David Arturo Álvarez, technical sound designer and audio implementer based in Bogotá. Explore Unity, FMOD and sound design work.',escape(g['intro']+' '+g['roles']+' — David Arturo Álvarez.'))
+    (root/(g['slug']+'.html')).write_text(document,encoding='utf8',newline='\n')
+
+
 nav={'home':'Home','games':'Game Audio','technical':'Technical Audio','production':'Audio Production','about':'About Me','contact':'Contact'}
 mail='mailto:DavidArturoAlvarezSuarez@gmail.com'
 social=f'<a href="https://github.com/LucyanLv">GitHub ↗</a><a href="{mail}">Email ↗</a>'
@@ -35,6 +76,8 @@ def page(title,body):
 <footer>© David Arturo Álvarez <a href="#home">Back to top ↑</a></footer>
 <dialog aria-labelledby="caption"><div><h2 id="caption"></h2><button id="close">Close ×</button></div><video controls playsinline></video></dialog>
 </body></html>'''
+for i,game in enumerate(games):
+    game_page(game,games[(i+1)%len(games)])
 hero=projects[0]
 body=f'''
 
@@ -49,14 +92,14 @@ body=f'''
 <img src="posters/{hero[0]}.webp" alt="" fetchpriority="high">
 <small>Sound redesign</small><span>▶</span>
 <b>The Evil Within</b><u>Play demo reel</u></button>
-<details><summary>Technical breakdown</summary><strong>{hero[3]}</strong><p>{hero[5]}</p></details></article>
+<a class="caseLink" href="the-evil-within.html">Explore the interactive mix →</a></article>
 <article id="technical">
 <a class="cover stepsLink" href="surface-aware-footsteps.html">
 <img src="posters/steps-walk.webp" alt="">
 <small>Technical Audio</small><b>Surface-Aware<br>Footsteps System</b><u>View case study ↗</u></a>
 <details><summary>Technical breakdown</summary><p>Animation events trigger terrain sampling in Unity. The dominant layer selects the footstep sound in FMOD.</p><a href="surface-aware-footsteps.html#debug">Explore the code →</a></details></article></div>
 <section id="games"><small>Selected work</small><h2>Game Audio</h2>
-<div class="grid">{''.join(map(card,projects[1:]))}</div></section>
+<div class="grid">{''.join(map(card,games))}</div></section>
 <section id="production"><small>Studio work</small><h2>Audio Production</h2>
 <div class="grid"><div><h3>Airwiggles Challenge 2026</h3><a href="videos.html">Explore all 30 sound design clips →</a></div>
 <div><h3>Audio Restoration – Thomas Edison Recording</h3><small>Planned case study</small></div></div></section>
@@ -82,3 +125,20 @@ document=document.replace('</head>','<link rel="stylesheet" href="footsteps.css"
 document=document.replace('posters/tu-reel-ganador.webp','posters/steps-walk.webp')
 document=document.replace('Game audio portfolio of David Arturo Álvarez, technical sound designer and audio implementer based in Bogotá. Explore Unity, FMOD and sound design work.', 'Explore how David Arturo Álvarez connected Unity animation events, terrain alphamaps and FMOD labeled parameters in a surface-aware footstep system.')
 (root/'surface-aware-footsteps.html').write_text(document,encoding='utf8', newline='\n')
+
+# Sound redesign case study
+layers=[('foley','Character Foley'),('enemy','Enemy'),('environment','Environment & blades'),('gore','Gore')]
+def channel(key,title):
+ title=escape(title)
+ return f'''<div class="channel" data-name="{key}">
+ <div><b>{title}</b><div class="trace"><img src="evil-audio/{key}.png" alt=""></div></div>
+ <button class="mute" aria-label="Mute {title}" aria-pressed="false">Mute</button>
+ <button class="solo" aria-label="Solo {title}" aria-pressed="false">Solo</button></div>'''
+study=(root/'evil.template.txt').read_text(encoding='utf8').replace('{channels}', ''.join(channel(*item) for item in layers))
+for key,title in [('session','REAPER session'),('space','Convology XT'),('blades','Rotating blades')]:
+ study=study.replace('{'+key+'}',cover('evil-'+key,title))
+document=page('The Evil Within — Sound Redesign',study)
+document=document.replace('</head>','<link rel="stylesheet" href="evil.css"><script defer src="evil.js"></script></head>')
+document=document.replace('posters/tu-reel-ganador.webp','posters/evil-scene.webp')
+document=document.replace('Game audio portfolio of David Arturo Álvarez, technical sound designer and audio implementer based in Bogotá. Explore Unity, FMOD and sound design work.', 'Hear David Arturo Álvarez’s independent sound redesign of The Evil Within. Isolate Foley, enemy, environment and impact sounds in an interactive mix.')
+(root/'the-evil-within.html').write_text(document,encoding='utf8',newline='\n')

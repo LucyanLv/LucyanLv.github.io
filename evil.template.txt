@@ -1,0 +1,32 @@
+<div class="redesign">
+<div class="caseTitle">
+<div><a href="index.html#tu-reel-ganador">← Back to portfolio</a>
+<h1>The Evil <em>Within</em></h1></div>
+<div><small>Independent sound redesign</small><p>Sound Designer &amp; Foley Artist · Solo · 3 days</p></div>
+</div>
+<div id="desk">
+<div class="monitor">
+<button id="screen" aria-label="Play scene"><video id="scene" playsinline muted preload="none" poster="posters/evil-scene.webp"></video><span>▶</span></button>
+<div class="controls">
+<button id="transport">▶ Play</button>
+<input id="seek" type="range" min="0" max="33" step=".01" value="0" aria-label="Scene position in seconds">
+<span id="clock">0:00 / 0:33</span>
+<label>Vol <input id="volume" type="range" min="0" max="1" step=".01" value=".75" aria-label="Playback volume"></label>
+</div></div>
+<div class="console">
+<div class="modes"><button id="full" aria-pressed="true">Full mix</button><button id="layers" aria-pressed="false">All layers</button></div>
+{channels}
+<div id="mixStatus" role="status"></div>
+</div></div>
+<p class="tips">Start with <b>Full mix</b> to hear the finished scene. Use <b>Solo</b> to isolate one or more layers, or <b>Mute</b> to take a sound out. <b>All layers</b> resets the four stems. Their sum can sound different from the mastered mix.</p>
+<section class="direction"><div><small>Creative direction</small><h2>Tension without music</h2></div>
+<div><p>I chose this chase because the corridor feels threatening before the blades even appear. I replaced the entire soundtrack and let the player’s footsteps, the chainsaw and the machinery set the pace.</p>
+<p>I recorded the steps, the door hits and the button press myself. I edited the chainsaw and body impacts to fit the action. For the enemy’s approach, I rode the chainsaw level so the threat could move closer in the mix.</p></div></section>
+<section><small>Behind the mix</small><h2>Inside REAPER</h2>
+<div class="cuts">
+<article>{session}<small>00:17 · Session overview</small><h3>Timing the chase</h3><p>I layered low impacts under the footsteps on tile and metal. The surface changes, but the weight of the character stays with each step.</p></article>
+<article>{blades}<small>00:11 · Surge XT / REAPER</small><h3>Rotating blades</h3><p>I synthesized the blades and whoosh in Surge XT, then rendered them to audio. The session shows the printed texture, bass and whoosh tracks aligned to picture. Listen for them in Environment &amp; blades.</p></article>
+<article>{space}<small>00:12 · Convology XT</small><h3>Changing spaces</h3><p>I sent Foley to separate corridor and hall tracks. With convolution reverb and bypass automation I could change the space around the character as the chase moved through it.</p></article>
+</div></section>
+<section class="credit"><small>Credits</small><p>Sound redesign, Foley, editing and mix by David Arturo Álvarez. Gameplay footage from The Evil Within. This personal project is independent of the original game’s developer and publisher.</p>
+<div class="links"><a href="surface-aware-footsteps.html">Explore technical audio →</a><a href="index.html#contact">Get in touch ↗</a></div></section></div>
